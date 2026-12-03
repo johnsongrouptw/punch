@@ -512,4 +512,26 @@
   };
   if (J.getEmp()) useCachedMeta();
   if (J.getEmp() && navigator.onLine) loadMeta().catch(function () {});
+
+  /* ---------- 自動更新：App 從背景切回來、或停在畫面上時，自動檢查待審核 ---------- */
+  var lastRefresh = Date.now();
+  function visibleView() {
+    var secs = document.querySelectorAll('main > section');
+    for (var i = 0; i < secs.length; i++) if (!secs[i].classList.contains('hidden')) return secs[i].id;
+    return '';
+  }
+  function autoRefresh(force) {
+    if (document.hidden || !J.getEmp() || !navigator.onLine) return;
+    if (!force && Date.now() - lastRefresh < 15000) return;
+    if (document.querySelector('.mask:not(.hidden)') || (document.getElementById('jg-busy') || {}).className === 'on') return;
+    lastRefresh = Date.now();
+    var v = visibleView();
+    if (v === 'v-approve') openApprove();
+    else if (v === 'v-main' || v === 'main') loadMeta().catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) autoRefresh(true); });
+  window.addEventListener('pageshow', function () { autoRefresh(true); });
+  window.addEventListener('focus', function () { autoRefresh(false); });
+  window.addEventListener('online', function () { autoRefresh(true); });
+  setInterval(function () { autoRefresh(false); }, 60000);
 })();
