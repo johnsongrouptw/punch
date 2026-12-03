@@ -64,7 +64,23 @@
       if (c && emp && c.me && c.me.id === emp.id) { meta = c; renderExtra(); }
     } catch (e) {}
   }
+  function renderAbsent() {
+    var el = $('absent'); if (!el) return;
+    var a = meta && meta.absent;
+    var d = new Date(), ld = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    if (!a || a.today === undefined || meta.today !== ld) { el.classList.add('hidden'); return; } // 舊的資料不顯示
+    var row = function (x) {
+      return '<div class="ar"><span class="n">' + esc(x.name) + '</span><span class="s">' +
+        (x.training ? '外訓' + (x.span === '全天' ? '' : ' ' + esc(x.span)) : esc(x.span)) +
+        (x.agent ? '　代理：' + esc(x.agent) : '') + '</span></div>';
+    };
+    var h = '<div class="ah">今日不在<small>' + esc(a.todayText) + '</small></div>' +
+      (a.today.length ? a.today.map(row).join('') : '<div class="none">今天全員在崗</div>');
+    if (a.tomorrow.length) h += '<div class="ah" style="margin-top:10px">明日不在<small>' + esc(a.tomorrowText) + '</small></div>' + a.tomorrow.map(row).join('');
+    el.innerHTML = h; el.classList.remove('hidden');
+  }
   function renderExtra() {
+    renderAbsent();
     var box = $('leave-extra'); if (!meta) { box.innerHTML = ''; return; }
     var b = [];
     if (meta.isApprover) b.push('<button class="ghost" id="b-approve">待審核' + (meta.pending ? '<span class="badge">' + meta.pending + '</span>' : '') + '</button>');
