@@ -98,12 +98,12 @@
     };
     var body = function (list, note, isToday) {
       if (note && note.off) return '<div class="none">' + esc(note.text) + '</div>';
-      var h = note && note.sat ? '<div class="none" style="font-size:13px">' + esc(note.text) + '</div>' : '';
+      var h = note && note.text ? '<div class="none" style="font-size:13px">' + esc(note.text) + '</div>' : '';
       if (list && list.length) return h + list.map(row).join('');
       return isToday ? h + '<div class="none">' + (note && note.sat ? '外勤全員在崗' : '今天全員在崗') + '</div>' : '';
     };
     var h = '<div class="ah">今日不在<small>' + esc(t.text) + '</small>' + upd + '</div>' + body(t.list, t.note, true);
-    if (t.tt && ((t.tl && t.tl.length) || (t.tn && t.tn.off))) {
+    if (t.tt && ((t.tl && t.tl.length) || (t.tn && (t.tn.off || (t.tn.text && !t.tn.sat))))) {
       h += '<div class="ah" style="margin-top:10px">明日不在<small>' + esc(t.tt) + '</small></div>' + body(t.tl, t.tn, false);
     }
     el.innerHTML = h; el.classList.remove('hidden');
