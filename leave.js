@@ -51,7 +51,8 @@
   /* ---------- 主畫面按鈕 ---------- */
   function loadMeta() {
     return J.api('leaveMeta').then(function (m) {
-      meta = m; renderExtra();
+      meta = m; if (m.absent) { absent = m.absent; absentFresh = true; try { localStorage.setItem('jg_absent', JSON.stringify(m.absent)); } catch (e) {} }
+      renderExtra();
       try { localStorage.setItem('jg_meta', JSON.stringify(m)); } catch (e) {}
       return m;
     });
@@ -64,19 +65,47 @@
       if (c && emp && c.me && c.me.id === emp.id) { meta = c; renderExtra(); }
     } catch (e) {}
   }
+  /* ---------- 今日／明日不在：先顯示手機記住的資料，再自動更新 ---------- */
+  var absent = null, absentFresh = false;
+  try { absent = JSON.parse(localStorage.getItem('jg_absent') || 'null'); } catch (e) {}
+  function localDate(off) {
+    var d = new Date(); d.setDate(d.getDate() + (off || 0));
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function setAbsent(a) {
+    if (!a || !a.date) return;
+    absent = a; absentFresh = true;
+    try { localStorage.setItem('jg_absent', JSON.stringify(a)); } catch (e) {}
+    renderAbsent();
+  }
+  function loadAbsent() {
+    if (!J.getEmp() || !navigator.onLine) return;
+    J.api('absent').then(function (r) { setAbsent(r.absent); }).catch(function () {});
+  }
   function renderAbsent() {
     var el = $('absent'); if (!el) return;
-    var a = meta && meta.absent;
-    var d = new Date(), ld = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    if (!a || a.today === undefined || meta.today !== ld) { el.classList.add('hidden'); return; } // 舊的資料不顯示
+    if (!J.getEmp()) { el.classList.add('hidden'); return; }
+    var today = localDate(0), a = absent, t = null;
+    // 今天的資料；若只有昨天的資料，就先用昨天記住的「明日」當今天
+    if (a && a.date === today) t = { list: a.today, text: a.todayText, note: a.todayNote, tl: a.tomorrow, tt: a.tomorrowText, tn: a.tomorrowNote };
+    else if (a && a.date === localDate(-1)) t = { list: a.tomorrow, text: a.tomorrowText, note: a.tomorrowNote };
+    var upd = absentFresh ? '' : '<small style="float:right">更新中…</small>';
+    if (!t) { el.innerHTML = '<div class="ah">今日不在' + upd + '</div><div class="none">載入中…</div>'; el.classList.remove('hidden'); return; }
     var row = function (x) {
       return '<div class="ar"><span class="n">' + esc(x.name) + '</span><span class="s">' +
         (x.training ? '外訓' + (x.span === '全天' ? '' : ' ' + esc(x.span)) : esc(x.span)) +
         (x.agent ? '　代理：' + esc(x.agent) : '') + '</span></div>';
     };
-    var h = '<div class="ah">今日不在<small>' + esc(a.todayText) + '</small></div>' +
-      (a.today.length ? a.today.map(row).join('') : '<div class="none">今天全員在崗</div>');
-    if (a.tomorrow.length) h += '<div class="ah" style="margin-top:10px">明日不在<small>' + esc(a.tomorrowText) + '</small></div>' + a.tomorrow.map(row).join('');
+    var body = function (list, note, isToday) {
+      if (note && note.off) return '<div class="none">' + esc(note.text) + '</div>';
+      var h = note && note.sat ? '<div class="none" style="font-size:13px">' + esc(note.text) + '</div>' : '';
+      if (list && list.length) return h + list.map(row).join('');
+      return isToday ? h + '<div class="none">' + (note && note.sat ? '外勤全員在崗' : '今天全員在崗') + '</div>' : '';
+    };
+    var h = '<div class="ah">今日不在<small>' + esc(t.text) + '</small>' + upd + '</div>' + body(t.list, t.note, true);
+    if (t.tt && ((t.tl && t.tl.length) || (t.tn && t.tn.off))) {
+      h += '<div class="ah" style="margin-top:10px">明日不在<small>' + esc(t.tt) + '</small></div>' + body(t.tl, t.tn, false);
+    }
     el.innerHTML = h; el.classList.remove('hidden');
   }
   function renderExtra() {
@@ -522,11 +551,13 @@
 
   window.JGLeave = {
     onMain: function () {
+      renderAbsent(); loadAbsent();
       if (!meta) useCachedMeta();
       if (J.getEmp() && navigator.onLine) loadMeta().catch(function () {});
     }
   };
-  if (J.getEmp()) useCachedMeta();
+  if (J.getEmp()) { renderAbsent(); useCachedMeta(); }
+  loadAbsent();
   if (J.getEmp() && navigator.onLine) loadMeta().catch(function () {});
 
   /* ---------- 自動更新：App 從背景切回來、或停在畫面上時，自動檢查待審核 ---------- */
@@ -543,7 +574,7 @@
     lastRefresh = Date.now();
     var v = visibleView();
     if (v === 'v-approve') openApprove();
-    else if (v === 'v-main' || v === 'main') loadMeta().catch(function () {});
+    else if (v === 'v-main' || v === 'main') { if (force) { absentFresh = false; renderAbsent(); } loadAbsent(); loadMeta().catch(function () {}); }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) autoRefresh(true); });
   window.addEventListener('pageshow', function () { autoRefresh(true); });
