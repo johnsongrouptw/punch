@@ -123,6 +123,15 @@
     });
   }
   function punch(kind, btn) {
+    // 防呆：16 小時內沒有「加班上班」卻按「加班下班」，先確認是不是要打一般下班
+    if (kind === '加班下班') {
+      var otIn = LS.get('otIn', 0);
+      if (!otIn || Date.now() - otIn > 16 * 3600 * 1000) {
+        if (!window.confirm('您今天沒有「加班上班」卡，確定要打「加班下班」嗎？\n\n一般下班請按「取消」，再按藍色的「下班」。')) {
+          toast('已取消，沒有打卡'); return;
+        }
+      }
+    }
     var ts = Date.now();  // 以按下的瞬間為打卡時間
     var buttons = document.querySelectorAll('.big');
     buttons.forEach(function (b) { b.disabled = true; });
@@ -147,6 +156,8 @@
       var q = LS.get('queue', []); q.push(rec); LS.set('queue', q);
       var t = hhmm(new Date(ts));
       LS.set('last', { kind: kind, time: t });
+      if (kind === '加班上班') LS.set('otIn', ts);
+      if (kind === '加班下班') LS.del('otIn');
       toast('已記錄：' + kind + ' ' + t + (navigator.onLine ? '' : '（待上傳）'), 3500);
       renderStatus();
       sync();
