@@ -113,7 +113,7 @@
     var box = $('leave-extra'); if (!meta) { box.innerHTML = ''; return; }
     var b = [];
     if (meta.isApprover) b.push('<button class="ghost" id="b-approve">待審核' + (meta.pending ? '<span class="badge">' + meta.pending + '</span>' : '') + '</button>');
-    if (meta.isApprover || meta.isAdmin) b.push('<button class="ghost" id="b-dept">部門請假</button>');
+    if (meta.canDept === undefined ? (meta.isApprover || meta.isAdmin) : meta.canDept) b.push('<button class="ghost" id="b-dept">部門請假</button>');
     if (meta.isAdmin) b.push('<button class="ghost" id="b-proxy">代辦請假</button>');
     if (meta.canTrain) b.push('<button class="ghost" id="b-train">登記外訓</button>');
     if (meta.isField) b.push('<button class="ghost" id="b-swap">排休調動' + (meta.swapConfirm ? '<span class="badge">' + meta.swapConfirm + '</span>' : '') + '</button>');
