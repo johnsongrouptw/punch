@@ -112,21 +112,23 @@
     renderAbsent();
     var box = $('leave-extra'); if (!meta) { box.innerHTML = ''; return; }
     var b = [];
-    if (meta.isApprover) b.push('<button class="ghost" id="b-approve">待審核' + (meta.pending ? '<span class="badge">' + meta.pending + '</span>' : '') + '</button>');
     if (meta.canDept === undefined ? (meta.isApprover || meta.isAdmin) : meta.canDept) b.push('<button class="ghost" id="b-dept">部門請假</button>');
     if (meta.isAdmin) b.push('<button class="ghost" id="b-proxy">代辦請假</button>');
     if (meta.canTrain) b.push('<button class="ghost" id="b-train">登記外訓</button>');
-    if (meta.ot && meta.ot.show) b.push('<button class="ghost" id="b-ot">加班' + (meta.ot.badge ? '<span class="badge">' + meta.ot.badge + '</span>' : '') + '</button>');
     if (meta.isField) b.push('<button class="ghost" id="b-swap">排休調動' + (meta.swapConfirm ? '<span class="badge">' + meta.swapConfirm + '</span>' : '') + '</button>');
     if (meta.lineReady && !meta.lineBound) b.push('<button class="ghost" id="b-line" style="border-color:#06c755;color:#06a347">綁定 LINE 通知</button>');
     var html = '';
     for (var i = 0; i < b.length; i += 2) html += '<div class="row2">' + b[i] + (b[i + 1] || '<div></div>') + '</div>';
     box.innerHTML = html;
-    if ($('b-approve')) $('b-approve').onclick = openApprove;
     if ($('b-dept')) $('b-dept').onclick = openDept;
     if ($('b-proxy')) $('b-proxy').onclick = function () { openForm(true); };
     if ($('b-train')) $('b-train').onclick = openTrain;
     if ($('b-swap')) $('b-swap').onclick = openSwap;
+    var oe = $('ot-entry'), top = [];
+    if (meta.isApprover) top.push('<button class="ghost" id="b-approve">待審核' + (meta.pending ? '<span class="badge">' + meta.pending + '</span>' : '') + '</button>');
+    if (meta.ot && meta.ot.show) top.push('<button class="ghost" id="b-ot">加班' + (meta.ot.badge ? '<span class="badge">' + meta.ot.badge + '</span>' : '') + '</button>');
+    if (oe) oe.innerHTML = top.length === 2 ? '<div class="row2">' + top.join('') + '</div>' : top.join('');
+    if ($('b-approve')) $('b-approve').onclick = openApprove;
     if ($('b-ot')) $('b-ot').onclick = function () { if (window.JGOt) window.JGOt.open(meta.ot); };
     if ($('b-line')) $('b-line').onclick = bindLine;
   }

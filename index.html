@@ -83,6 +83,9 @@
   .chk { display:flex; gap:10px; align-items:flex-start; margin:12px 0; font-size:16px; color:#222; }
   .chk input { width:22px; height:22px; flex:none; margin-top:2px; }
   .imgs img { width:100%; border-radius:10px; margin-top:10px; }
+  #ot-entry { margin:12px 0 4px; }
+  #ot-entry .row2 { margin:0; }
+  #ot-entry button { width:100%; margin:0; background:#fff8e1; border:2px solid #c9a24a; color:#7a5200; font-weight:700; }
   .people label { display:flex; gap:10px; align-items:center; margin:6px 0; color:#222; font-size:16px; }
   .people input { width:20px; height:20px; }
 </style>
@@ -129,6 +132,7 @@
       <button class="big otin field-only" data-kind="加班上班">加班上班</button>
       <button class="big otout field-only" data-kind="加班下班">加班下班</button>
     </div>
+    <div id="ot-entry"></div>
     <div class="card absent hidden" id="absent"></div>
     <div class="row2">
       <button class="ghost" id="b-history">我的紀錄</button>

@@ -1,5 +1,5 @@
 // 離線快取：打卡畫面在沒網路時也能打開
-var CACHE = 'jg-punch-v19';
+var CACHE = 'jg-punch-v21';
 var FILES = ['./', 'index.html', 'app.js', 'leave.js', 'ot.js', 'config.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
