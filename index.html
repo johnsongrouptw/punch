@@ -242,6 +242,60 @@
   </section>
 
   <!-- 我的紀錄 -->
+
+  <!-- 加班 -->
+  <section id="v-ot" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">加班</h3>
+      <div class="hint hidden" id="ot-tip" style="background:#fff8e1;border-radius:8px;padding:8px 10px;margin-bottom:10px"></div>
+      <button class="primary hidden" id="ot-new" style="margin-bottom:12px">開立加班單</button>
+      <div id="ot-list">載入中…</div>
+      <div style="margin-top:10px"><button class="ghost" id="ot-back">返回</button></div>
+    </div>
+  </section>
+
+  <!-- 開立加班單 -->
+  <section id="v-otform" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">開立加班單</h3>
+      <div class="hint" id="of-tip" style="background:#fff8e1;border-radius:8px;padding:8px 10px"></div>
+      <label>類型</label>
+      <select id="of-kind"><option value="早出">早出加班（直接指定人員）</option><option value="募集">晚上／專案加班（募集，需總經理審核）</option></select>
+      <label>施工日期</label><input id="of-date" type="date">
+      <div class="of-early"><label>上班時間</label>
+        <select id="of-etime"><option>08:00</option><option>08:30</option><option>其他</option></select>
+        <input id="of-other" type="time" class="hidden" style="margin-top:8px"></div>
+      <div class="of-ot hidden"><label>施工時間（開始）</label><input id="of-time" type="time" value="19:00"></div>
+      <label>客戶</label><input id="of-client" placeholder="例：○○股份有限公司">
+      <div class="of-ot hidden"><label>施工內容</label><input id="of-content" placeholder="例：夜間除蟲"></div>
+      <label>工程備註（選填）</label><input id="of-note">
+      <div class="of-ot hidden"><label>需求人數</label><input id="of-need" type="number" min="1" inputmode="numeric">
+        <label>報名截止（選填，施工日很近時才需要）</label><input id="of-dl" type="datetime-local">
+        <div class="hint">未填寫時，總經理核定後開放 3 個上班日，第 3 個上班日 18:00 截止。</div></div>
+      <div class="of-early"><label>指定人員（灰色＝當天休假或請假，不能選）</label><div class="people" id="of-people"></div></div>
+      <div style="margin-top:18px"><button class="primary" id="of-btn">指定並通知</button></div>
+      <div class="err" id="of-err"></div>
+      <div style="margin-top:10px"><button class="ghost" id="of-back">返回</button></div>
+    </div>
+  </section>
+
+  <!-- 加班單明細 -->
+  <section id="v-otjob" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">加班單明細</h3>
+      <div id="oj-head"></div>
+      <div class="ap-h">人員</div>
+      <div id="oj-members"></div>
+      <div id="oj-addbox" class="hidden">
+        <label>加入人員</label>
+        <div style="display:flex;gap:8px"><select id="oj-add"></select><button class="okbtn" id="oj-addbtn" style="white-space:nowrap">加入</button></div>
+        <div class="hint" id="oj-add-hint"></div>
+      </div>
+      <div class="row2"><button class="ghost" id="oj-print">列印登記表</button><button class="ghost" id="oj-cancel" style="color:#c62828">取消整張單</button></div>
+      <div style="margin-top:10px"><button class="ghost" id="oj-back">返回</button></div>
+    </div>
+  </section>
+
   <section id="v-history" class="hidden">
     <div class="card">
       <h3 style="margin-top:0">最近 35 天紀錄</h3>
@@ -311,5 +365,6 @@
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="leave.js"></script>
+<script src="ot.js"></script>
 </body>
 </html>

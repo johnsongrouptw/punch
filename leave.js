@@ -116,6 +116,7 @@
     if (meta.canDept === undefined ? (meta.isApprover || meta.isAdmin) : meta.canDept) b.push('<button class="ghost" id="b-dept">部門請假</button>');
     if (meta.isAdmin) b.push('<button class="ghost" id="b-proxy">代辦請假</button>');
     if (meta.canTrain) b.push('<button class="ghost" id="b-train">登記外訓</button>');
+    if (meta.ot && meta.ot.show) b.push('<button class="ghost" id="b-ot">加班' + (meta.ot.badge ? '<span class="badge">' + meta.ot.badge + '</span>' : '') + '</button>');
     if (meta.isField) b.push('<button class="ghost" id="b-swap">排休調動' + (meta.swapConfirm ? '<span class="badge">' + meta.swapConfirm + '</span>' : '') + '</button>');
     if (meta.lineReady && !meta.lineBound) b.push('<button class="ghost" id="b-line" style="border-color:#06c755;color:#06a347">綁定 LINE 通知</button>');
     var html = '';
@@ -126,6 +127,7 @@
     if ($('b-proxy')) $('b-proxy').onclick = function () { openForm(true); };
     if ($('b-train')) $('b-train').onclick = openTrain;
     if ($('b-swap')) $('b-swap').onclick = openSwap;
+    if ($('b-ot')) $('b-ot').onclick = function () { if (window.JGOt) window.JGOt.open(meta.ot); };
     if ($('b-line')) $('b-line').onclick = bindLine;
   }
 
